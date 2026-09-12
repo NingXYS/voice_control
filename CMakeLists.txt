@@ -53,6 +53,9 @@ install(FILES
   scripts/voice_robot_executor.py
   scripts/voice_local_knowledge.py
   scripts/voice_llm_client.py
+  scripts/voice_intent_router.py
+  scripts/voice_chat_backend.py
+  scripts/voice_web_search.py
   scripts/voice_qwen_llm.py
   scripts/latency_metrics.py
   DESTINATION lib/${PROJECT_NAME}

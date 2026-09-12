@@ -2,18 +2,20 @@
 from __future__ import annotations
 
 from voice_asr_backend import LocalASRBackend, create_local_asr_backend
+from voice_chat_backend import StreamingChatBackend
 from voice_dialogue_backend import DifyWorkflowBackend
 from voice_robot_executor import ROSRobotExecutor
+from voice_runtime_config import robot_commands_enabled
 from voice_text_pipeline import process_text
 from voice_tts_backend import LocalTTSBackend, create_local_tts_backend
-from voice_runtime_config import robot_commands_enabled
 
 
 class VoiceRuntimeContainer:
-    def __init__(self, asr=None, tts=None, dialogue=None, executor=None):
+    def __init__(self, asr=None, tts=None, dialogue=None, executor=None, chat=None):
         self.asr_backend = asr
         self.tts_backend = tts
         self.dialogue_backend = dialogue
+        self.chat_backend = chat
         self.executor = executor
         self.robot_executor = executor
 
@@ -25,6 +27,7 @@ class VoiceRuntimeContainer:
             asr=asr,
             tts=tts,
             dialogue=dialogue or DifyWorkflowBackend(),
+            chat=StreamingChatBackend(),
             executor=executor,
         )
 
@@ -35,6 +38,7 @@ class VoiceRuntimeContainer:
             asr=create_local_asr_backend(),
             tts=create_local_tts_backend(),
             dialogue=DifyWorkflowBackend(),
+            chat=StreamingChatBackend(),
             executor=executor,
         )
 
@@ -73,11 +77,18 @@ class VoiceRuntimeContainer:
             executor=self.executor,
             speaker=reply_speaker or self.speak,
             dialogue=self.dialogue_backend,
+            chat=self.chat_backend,
             tracker=tracker,
         )
 
     def close(self) -> None:
-        for component in (self.executor, self.tts_backend, self.asr_backend, self.dialogue_backend):
+        for component in (
+            self.executor,
+            self.tts_backend,
+            self.asr_backend,
+            self.dialogue_backend,
+            self.chat_backend,
+        ):
             close = getattr(component, "close", None)
             if callable(close):
                 close()

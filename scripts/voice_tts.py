@@ -339,6 +339,29 @@ def _play_via_temp_wav(samples, sample_rate: int, device: str | None = None) -> 
                 pass
 
 
+def split_spoken_sentences(text: str) -> list[str]:
+    """Split a spoken reply so the first clause can play before the rest is ready."""
+    if not isinstance(text, str) or not text.strip():
+        return []
+    parts = re.split(r"(?<=[。！？!?；;\n])", text.strip())
+    return [part.strip() for part in parts if part.strip()]
+
+
+def tts_speak_sentences(sentences):
+    """Play sentences in order. A string is split on clause punctuation first."""
+    if isinstance(sentences, str):
+        pieces = split_spoken_sentences(sentences) or [sentences.strip()]
+    else:
+        pieces = [str(part).strip() for part in (sentences or []) if str(part).strip()]
+    if not pieces:
+        return False
+    played = False
+    for piece in pieces:
+        if tts_speak(piece):
+            played = True
+    return played
+
+
 def tts_speak(text):
     """合成文本并播放音频。失败静默跳过，不影响主流程。"""
     if not isinstance(text, str) or not text.strip() or not tts_init():

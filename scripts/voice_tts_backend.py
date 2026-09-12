@@ -47,6 +47,9 @@ class PiperTTSBackend(TTSBackend):
         if not isinstance(text, str) or not text.strip() or not self.initialize():
             return False
         try:
+            speak_sentences = getattr(self._module, "tts_speak_sentences", None)
+            if callable(speak_sentences) and any(mark in text for mark in "。！？!?"):
+                return speak_sentences(text) is not False
             return self._module.tts_speak(text) is not False
         except Exception as exc:
             print(f"⚠️ Piper TTS playback failed: {exc}")

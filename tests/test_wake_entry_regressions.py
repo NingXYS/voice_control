@@ -253,7 +253,8 @@ class OnlineBackendTests(unittest.TestCase):
         with mock.patch.object(voice_runtime_container, "robot_commands_enabled", return_value=False), \
             mock.patch.object(voice_runtime_container, "create_local_asr_backend"), \
             mock.patch.object(voice_runtime_container, "create_local_tts_backend"), \
-            mock.patch.object(voice_runtime_container, "DifyWorkflowBackend"):
+            mock.patch.object(voice_runtime_container, "DifyWorkflowBackend"), \
+            mock.patch.object(voice_runtime_container, "StreamingChatBackend"):
             container = voice_runtime_container.VoiceRuntimeContainer.from_config()
         self.assertIsNone(container.executor)
 

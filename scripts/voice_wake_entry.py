@@ -124,6 +124,16 @@ def main():
         voice_runtime = container
         if not container.dialogue_backend.configured:
             print("⚠️ DIFY_API_KEY is not configured; Dify requests will be skipped")
+        chat = getattr(container, "chat_backend", None)
+        if chat is not None and getattr(chat, "configured", False):
+            search_state = "on" if getattr(chat, "enable_search", False) else "off"
+            print(f"💬 Chat LLM configured (web_search={search_state})", flush=True)
+        else:
+            print(
+                "⚠️ CHAT_LLM_API_KEY is not configured; "
+                "idle talk and web search will say they are unavailable",
+                flush=True,
+            )
 
         if AUDIO_FRONTEND_MODE == "ns":
             frontend_detail = (

@@ -74,23 +74,39 @@ class OnlineVoicePhase1Tests(unittest.TestCase):
         self.assertIn("reply", result[0])
         self.assertIn("听清", result[0]["reply"])
 
-    def test_local_route_preserves_action_text_for_dialogue(self):
-
+    def test_explicit_action_skips_dialogue_and_uses_local_parser(self):
         class Executor:
             def __init__(self):
                 self.execute = mock.Mock(return_value=True)
 
         executor = Executor()
 
-        class Dialogue:
-            response = [{
+        class DialogueMustNotRun:
+            def run(self, _text):
+                raise AssertionError("explicit cartesian command must bypass Dify")
+
+        result = voice_text_pipeline.process_text(
+            "右臂向前五厘米",
+            executor=executor,
+            dialogue=DialogueMustNotRun(),
+        )
+
+        self.assertEqual(
+            result,
+            [{
                 "action": "move_cartesian",
                 "arm": "right",
-                "x": 0.0,
+                "x": 0,
                 "y": 0.05,
-                "z": 0.0,
+                "z": 0,
                 "relative": True,
-            }]
+            }],
+        )
+        executor.execute.assert_called_once_with(result[0])
+
+    def test_underspecified_home_still_goes_to_dialogue(self):
+        class Dialogue:
+            response = [{"action": "home", "arm": "right"}]
 
             def __init__(self):
                 self.calls = []
@@ -100,16 +116,12 @@ class OnlineVoicePhase1Tests(unittest.TestCase):
                 return self.response
 
         dialogue = Dialogue()
-
         result = voice_text_pipeline.process_text(
-            "右臂向前五厘米",
-            executor=executor,
+            "右臂回零位",
             dialogue=dialogue,
         )
-
         self.assertEqual(result, dialogue.response)
-        self.assertEqual(dialogue.calls, ["右臂向前五厘米"])
-        executor.execute.assert_called_once_with(dialogue.response[0])
+        self.assertEqual(dialogue.calls, ["右臂回零位"])
 
     def test_dify_code_fence_output_is_parsed(self):
         self.assertEqual(

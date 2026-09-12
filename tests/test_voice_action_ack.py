@@ -13,9 +13,8 @@ import voice_text_pipeline
 
 class VoiceActionAcknowledgementTests(unittest.TestCase):
     def setUp(self):
-        self.local_reply_patch = mock.patch.object(
-            voice_text_pipeline,
-            "check_local_reply_command",
+        self.local_reply_patch = mock.patch(
+            "voice_intent_router.check_local_reply_command",
             return_value=None,
         )
         self.local_reply_patch.start()

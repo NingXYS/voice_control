@@ -12,12 +12,8 @@ import voice_text_pipeline
 class DifyActionVisibilityTests(unittest.TestCase):
     def test_valid_dify_action_is_returned_when_robot_execution_is_disabled(self):
         command = {
-            "action": "move_cartesian",
+            "action": "get_status",
             "arm": "right",
-            "x": 0.0,
-            "y": 0.0,
-            "z": -0.1,
-            "relative": True,
         }
 
         class Dialogue:
@@ -27,13 +23,13 @@ class DifyActionVisibilityTests(unittest.TestCase):
 
         dialogue = Dialogue()
         result = voice_text_pipeline.process_text(
-            "右臂向下十厘米",
+            "查询右臂状态",
             executor=None,
             dialogue=dialogue,
         )
 
         self.assertEqual(result, [command])
-        self.assertEqual(dialogue.last_text, "右臂向下十厘米")
+        self.assertEqual(dialogue.last_text, "查询右臂状态")
 
 
 if __name__ == "__main__":
