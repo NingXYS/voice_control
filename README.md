@@ -2,6 +2,10 @@
 
 > **ROS 2 / MoveIt 2 · Offline Wake Word · Continuous Dialogue · Assembly Voice Control · Streaming TTS · Exhibition HRI**
 
+| 适配设备 / 平台 | 场景定位 | 关联分支 |
+|---|---|---|
+| **华沿机械臂（Huayan）** / Ubuntu 22.04 | 装配任务语音控制、展览连续对话终端 | [`agent/online-voice-dify`](https://github.com/NingXYS/voice_control/tree/agent/online-voice-dify)（总览基线） · [`agent/voice-online-import`](https://github.com/NingXYS/voice_control/tree/agent/voice-online-import)（单臂按摩） |
+
 这是 `voice_control` 仓库中面向 **华沿机械臂、装配演示和展览交互** 的场景分支。
 
 该分支从通用语音控制链路继续演进，重点解决真实展览环境中的连续对话、重复唤醒、首字吞音、环境人声、长回复延迟，以及机械臂装配动作的语音接入问题。
@@ -183,6 +187,37 @@ flowchart LR
 - Dify Workflow / online LLM
 - ALSA / PulseAudio
 - pytest / unittest regression tests
+
+---
+
+## Quick start & diagnostics
+
+```bash
+git clone -b huayan-robot-arm https://github.com/NingXYS/voice_control.git
+cd voice_control
+
+# 1. 构建在线语音隔离环境
+bash scripts/setup_voice_wake.sh
+
+# 2. 启动前设备与环境自检
+bash scripts/run_voice_wake.sh --check
+
+# 3. 启动华沿语音交互入口
+bash scripts/run_voice_wake.sh
+
+# 4. 装配指令 dry-run 冒烟与单元测试
+python3 scripts/assembly_smoke_dryrun.py
+PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv_online/bin/python -m pytest -q
+```
+
+---
+
+## Key docs
+
+- [演示话术表](docs/演示话术表.md) — 展览与装配现场交互话术
+- [双运行时测试说明](docs/dual_runtime_test.md) — 在线/离线运行时验证
+- [实时语音交互与展会抗噪唤醒改造方案](实时语音交互与展会抗噪唤醒改造方案.md) — 展会抗噪与连续对话设计
+- [Dify 部署指南](dify.md) — Dify 1.15.0 部署参考
 
 ---
 
