@@ -2,6 +2,10 @@
 
 > **ROS 2 / Voice AI · Single-Arm Massage · Speaker Verification · Force-Control UI · Dify / Local Models**
 
+| 适配设备 / 平台 | 场景定位 | 关联分支 |
+|---|---|---|
+| **单臂按摩机器人** / Ubuntu 22.04 x86_64 交付环境 | 按摩点位示教、2–70 N 力控语音桥、多用户声纹验证、Web 实时仪表盘 | [`agent/online-voice-dify`](https://github.com/NingXYS/voice_control/tree/agent/online-voice-dify)（总览基线） · [`huayan-robot-arm`](https://github.com/NingXYS/voice_control/tree/huayan-robot-arm)（华沿机械臂） |
+
 这是 `voice_control` 仓库中面向 **单臂按摩机器人与人机交互展示** 的产品化分支。
 
 它从通用语音控制链路扩展出完整的按摩场景能力：点位示教、五级力度、开始确认、声纹权限、Web UI、实时力值反馈与语音调节，并保留 dry-run、安全开关和外部控制器边界。
@@ -57,16 +61,13 @@ flowchart LR
 - 激活模型支持原子切换和回滚；
 - 明确说明无法防御授权用户录音回放。
 
-> 下面保留原部署与验收说明，便于复现和现场交接。
-
 ---
 
-# VoiceOnline 迁移包
+## 迁移部署与运维说明（Ubuntu 22.04 x86_64）
 
-面向 **Ubuntu 22.04 x86_64** 的语音在线控制系统迁移包。  
 目标机上的 AI / 工程师请**严格按 `plan.md` 执行部署与验收**。
 
-## 这是什么
+### 链路与功能概览
 
 本地链路：**KWS（小西小西）→ VAD → ASR →（本地按摩知识 / Dify Workflow）→ TTS**  
 机器人场景为**单臂按摩**。支持左肩、右肩、背部、左腰、右腰五个点位的示教，按位置和口语五级力度（很轻/轻一点/适中/重一点/很重，兼容一至五级）启动按摩、两次确认和状态查询；确认开始后可从 `massage_music/` 随机播放背景音乐。原有机械臂 JSON/ROS 控制方法保留为兼容链路。
@@ -86,7 +87,7 @@ flowchart LR
 | **部署步骤（给 AI）** | **`plan.md`** |
 | Web 语音仪表盘 | `scripts/run_voice_ui.sh` |
 
-## 包内有 / 没有
+### 包内有 / 没有
 
 **有：** 源码、测试、知识库、KWS 评估数据集、运行时模型、部署计划。  
 
@@ -124,7 +125,7 @@ VOICE_ENABLE_ROBOT_COMMAND=0。结果写入 migration_acceptance/。
 DIFY_BASE_URL=...  DIFY_API_KEY=...
 ```
 
-## 启动
+### 启动与 Web 语音仪表盘
 
 ```bash
 cd /opt/VoiceOnline
@@ -173,7 +174,7 @@ CAM++ 时生效。
 记录声纹结果但不拦截指令，`enforce` 会在 ASR 和动作执行前拒绝未通过者。声纹只能过滤
 普通旁人和媒体中的其他声音，不能防止登记用户声音的录音回放，也不能替代实体急停。
 
-## 安全边界
+### 安全边界与质量检查
 
 - `VOICE_ENABLE_ROBOT_COMMAND`、`VOICE_ENABLE_ASSEMBLY` 和 `VOICE_ENABLE_MASSAGE`
   默认关闭；普通问答验收不得开启实机执行。
