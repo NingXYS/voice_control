@@ -24,18 +24,27 @@
 
 ## Repository map
 
-> 当前 GitHub 默认分支 `agent/online-voice-dify` 是通用语音架构基线。较新的产品/场景能力主要位于下面两个场景分支。
+> 当前 GitHub 默认分支 `agent/online-voice-dify` 是通用语音架构基线。仓库按“多设备 / 多场景分支”组织，主力分支与历史归档分支如下：
 
-| Branch | 场景 / 机械臂 | 主要能力 | 推荐阅读 |
+### 主力设备 / 场景分支（Active）
+
+| Branch | 适配设备 / 场景 | 主要能力 | 推荐阅读 |
 |---|---|---|---|
-| **[`agent/voice-online-import`](https://github.com/NingXYS/voice_control/tree/agent/voice-online-import)** | **单臂按摩 / x86_64 交付环境** | 按摩点位示教、五级力度、Web UI、声纹验证、力值实时反馈与语音调节、部署验收 | ⭐ 产品化程度最高的按摩场景 |
-| **[`huayan-robot-arm`](https://github.com/NingXYS/voice_control/tree/huayan-robot-arm)** | **华沿机械臂 / 装配 / 展览演示** | 装配语音控制、连续对话、重复唤醒、双阶段唤醒验证、流式 TTS、展会抗噪调优 | ⭐ 机械臂 + 展览交互场景 |
-| **`agent/online-voice-dify`** | 通用 ROS 2 语音基线 | 离线 KWS、VAD、Paraformer ASR、本地知识、Dify、Kokoro/Piper TTS、ROS 动作发布 | 公共架构与模块边界 |
-| `agent/kokoro-female-tts` | TTS 专项 | Kokoro 多语言女声音色、离线 TTS backend | TTS 演进历史 |
-| `agent/offline-wake-word` | 离线唤醒专项 | KWS / VAD / ASR / 音频会话稳定化 | 唤醒链路演进历史 |
-| `feature/action-execution-ack` | 动作反馈专项 | 动作执行前确认语与回归测试 | 已吸收到后续分支 |
-| `feature/mic-capture-adaptation*` | 音频硬件实验 | USB 麦克风采集格式和 ALSA 适配实验 | 历史实验分支 |
-| `main` | 初始 ROS 2 / MoveIt 基线 | C++ robot controller + 基础语音控制 | 最小历史基线 |
+| **[`agent/online-voice-dify`](https://github.com/NingXYS/voice_control/tree/agent/online-voice-dify)** | **通用 ROS 2 在线语音基线 / 多设备底座** | 离线 KWS、VAD、Paraformer ASR、意图路由（`voice_intent_router`）、闲聊与联网搜索（`voice_chat_backend` / `voice_web_search`）、分句流式 TTS、Dify 动作路由、Fail-Closed 校验 | 公共架构与模块边界 |
+| **[`huayan-robot-arm`](https://github.com/NingXYS/voice_control/tree/huayan-robot-arm)** | **华沿机械臂 / 装配与展览交互终端** | 装配语音控制、一次唤醒连续对话（`FOLLOWUP_LISTENING`）、双阶段唤醒验证、流式 TTS、展会抗噪与首字保留 | ⭐ 机械臂 + 展览交互场景 |
+| **[`agent/voice-online-import`](https://github.com/NingXYS/voice_control/tree/agent/voice-online-import)** | **单臂按摩机器人 / Ubuntu 22.04 x86_64 交付设备** | 五点位示教、五级口语力度 + 2–70 N 力控语音桥、多用户声纹验证（`off/shadow/enforce`）、Web 实时力值仪表盘 | ⭐ 产品化程度最高的按摩场景 |
+
+### 历史 / 专项归档分支（Archived / Historical）
+
+> 以下分支用于追溯早期基线、专项能力演进或已回滚的硬件实验，**不建议直接用于新设备部署**。
+
+| Branch | 定位 | 状态 |
+|---|---|---|
+| `main` | 初始 ROS 2 / MoveIt 2 基线（C++ `robot_controller` + 基础语音控制） | 历史初始基线 |
+| `agent/offline-wake-word` | 离线唤醒专项（KWS / VAD / ASR / 音频会话稳定化） | 已并入后续分支 |
+| `agent/kokoro-female-tts` | Kokoro 多语言女声离线 TTS 专项 | 已并入后续分支 |
+| `feature/action-execution-ack` | 动作执行前确认语与回归测试 | 已并入后续分支 |
+| `feature/mic-capture-adaptation` / `-safe` | USB 麦克风采样率与 ALSA 适配实验 | 已回滚实验分支 |
 
 ---
 
@@ -48,15 +57,17 @@ flowchart LR
     AF --> KWS[Offline KWS]
     KWS --> VAD[VAD / Command Segmentation]
     VAD --> ASR[Local ASR]
-    ASR --> ROUTE[Text Routing]
+    ASR --> ROUTER[Intent Router<br/>voice_intent_router]
 
-    ROUTE --> LOCAL[Local Knowledge / Local Actions]
-    ROUTE --> CLOUD[Dify / Online LLM]
+    ROUTER --> LOCAL[Local Knowledge / Local Actions]
+    ROUTER --> CHAT[Chat & Web Search<br/>voice_chat_backend / voice_web_search]
+    ROUTER --> CLOUD[Dify Robot Action Workflow]
 
     LOCAL --> VALID[Fail-Closed Command Validation]
     CLOUD --> VALID
 
-    VALID --> TTS[Local TTS / Streaming TTS]
+    VALID --> TTS[Streaming / Local TTS]
+    CHAT --> TTS
     VALID -->|optional| ROS[ROS 2 robot_command]
     ROS --> CTRL[External Robot Controller]
     CTRL --> ARM[Robot Arm]
@@ -262,6 +273,7 @@ bash scripts/run_voice_wake.sh --check
 python3 scripts/voice_capture_smoke.py --probe-only
 python3 scripts/voice_capture_smoke.py --seconds 5
 python3 scripts/kws_sweep.py --help
+PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv_online/bin/python -m pytest -q
 ```
 
 测试覆盖重点包括：

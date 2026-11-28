@@ -142,8 +142,9 @@ GitHub 当前默认分支，也是公共架构基线。
 - VAD;
 - local ASR;
 - local knowledge / deterministic action parsing;
+- intent routing (`voice_intent_router.py`), streaming chat (`voice_chat_backend.py`) & web search (`voice_web_search.py`);
 - Dify Workflow;
-- local TTS;
+- local / streaming TTS;
 - strict command validation;
 - optional ROS 2 command publishing;
 - audio hardware adaptation;
@@ -302,10 +303,10 @@ KWS candidate
 | 阅读公共语音架构 | `agent/online-voice-dify` |
 | 按摩机器人 / 声纹 / 力控 UI | **`agent/voice-online-import`** |
 | 华沿机械臂 / 装配 / 展览连续对话 | **`huayan-robot-arm`** |
-| 离线唤醒算法历史 | `agent/offline-wake-word` |
-| Kokoro TTS 历史 | `agent/kokoro-female-tts` |
-| 音频 / 动作确认实验历史 | `feature/*` |
-| 初始 ROS 2 控制基线 | `main` |
+| 离线唤醒算法历史（Archived） | `agent/offline-wake-word` |
+| Kokoro TTS 历史（Archived） | `agent/kokoro-female-tts` |
+| 音频 / 动作确认实验历史（Archived） | `feature/*` |
+| 初始 ROS 2 控制基线（Archived） | `main` |
 
 ---
 

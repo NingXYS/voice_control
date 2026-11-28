@@ -60,7 +60,6 @@ CLAUDE.local.md
 .codex-log/
 .claude-local/
 scripts/vits-piper-zh_CN-huayan-medium/
-.gitignore
 
 tts/
 
@@ -71,6 +70,7 @@ datasets/
 # Local machine / assistant state
 .claude/settings.local.json
 .codegraph
+.omo/
 log/
 debug_audio_capture_smoke/
 
